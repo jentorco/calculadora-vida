@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Energía Vital</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1209;
+    --cream: #f5f0e8;
+    --warm: #e8dcc8;
+    --gold: #c9933a;
+    --gold-light: #e8b86d;
+    --rust: #b85c38;
+    --sage: #6b7c5c;
+    --muted: #8a7e6e;
+    --card: #faf7f2;
+    --border: #d4c9b5;
+    --green-ok: #4a7c59;
+    --yellow-mid: #c9933a;
+    --red-no: #b85c38;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--cream);
+    color: var(--ink);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    background-image: 
+      radial-gradient(ellipse at 10% 20%, rgba(201,147,58,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(184,92,56,0.06) 0%, transparent 50%);
+  }
+
+  .header {
+    text-align: center;
+    padding: 3rem 2rem 2rem;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+  }
+
+  .header::before {
+    content: '';
+    display: block;
+    width: 60px;
+    height: 2px;
+    background: var(--gold);
+    margin: 0 auto 1.5rem;
+  }
+
+  .header-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+  }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 400;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--gold);
+  }
+
+  .header-sub {
+    margin-top: 1rem;
+    color: var(--muted);
+    font-size: 0.95rem;
+    font-weight: 300;
+    max-width: 480px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  /* STEPS */
+  .step {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+
+  .step:hover {
+    box-shadow: 0 4px 24px rgba(26,18,9,0.08);
+  }
+
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem 2rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--warm);
+  }
+
+  .step-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+    min-width: 2rem;
+  }
+
+  .step-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 400;
+  }
+
+  .step-title small {
+    display: block;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+    font-weight: 300;
+  }
+
+  .step-body {
+    padding: 2rem;
+  }
+
+  /* INPUTS */
+  .field {
+    margin-bottom: 1.4rem;
+  }
+
+  .field:last-child { margin-bottom: 0; }
+
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  .input-prefix {
+    position: absolute;
+    left: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.95rem;
+    pointer-events: none;
+  }
+
+  input[type="number"] {
+    width: 100%;
+    padding: 0.85rem 1rem 0.85rem 2.5rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: var(--cream);
+    font-family: 'DM Mono', monospace;
+    font-size: 1rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-outer-spin-button,
+  input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; }
+
+  input[type="number"]:focus {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(201,147,58,0.12);
+  }
+
+  .field-hint {
+    margin-top: 0.4rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-weight: 300;
+  }
+
+  .fields-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 1.2rem;
+  }
+
+  @media (max-width: 600px) {
+    .fields-grid { grid-template-columns: 1fr; }
+    .step-body { padding: 1.5rem; }
+    .step-header { padding: 1.2rem 1.5rem; }
+  }
+
+  /* RESULT BOX */
+  .result-box {
+    background: var(--ink);
+    color: var(--cream);
+    border-radius: 4px;
+    padding: 2rem 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+    flex-wrap: wrap;
+  }
+
+  .result-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold-light);
+    margin-bottom: 0.5rem;
+  }
+
+  .result-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.6rem;
+    font-weight: 700;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .result-sub {
+    font-size: 0.8rem;
+    color: rgba(245,240,232,0.5);
+    margin-top: 0.4rem;
+  }
+
+  .formula-display {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    color: rgba(245,240,232,0.45);
+    text-align: right;
+    font-style: italic;
+  }
+
+  /* CONVERTER */
+  .converter-row {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-end;
+    flex-wrap: wrap;
+  }
+
+  .converter-row .field { flex: 1; min-width: 160px; margin-bottom: 0; }
+
+  .convert-btn {
+    padding: 0.85rem 1.8rem;
+    background: var(--gold);
+    color: var(--ink);
+    border: none;
+    border-radius: 3px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s, transform 0.1s;
+    white-space: nowrap;
+  }
+
+  .convert-btn:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .convert-btn:active { transform: translateY(0); }
+
+  .conversion-result {
+    margin-top: 1.5rem;
+    padding: 1.5rem;
+    background: var(--warm);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 3px 3px 0;
+    display: none;
+  }
+
+  .conversion-result.visible { display: block; }
+
+  .conversion-result .big-hours {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--ink);
+    font-weight: 700;
+  }
+
+  .conversion-result .question {
+    margin-top: 0.75rem;
+    font-size: 0.92rem;
+    color: var(--muted);
+    font-style: italic;
+    font-family: 'Playfair Display', serif;
+  }
+
+  /* SEMÁFORO */
+  .semaforo-questions {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .semaforo-item {
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+
+  .semaforo-question {
+    padding: 1rem 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    cursor: pointer;
+    background: var(--card);
+  }
+
+  .semaforo-icon {
+    font-size: 1.4rem;
+    min-width: 1.8rem;
+    text-align: center;
+  }
+
+  .semaforo-text {
+    flex: 1;
+  }
+
+  .semaforo-text strong {
+    display: block;
+    font-size: 0.88rem;
+    font-weight: 500;
+    margin-bottom: 0.15rem;
+  }
+
+  .semaforo-text span {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .semaforo-answers {
+    display: flex;
+    border-top: 1px solid var(--border);
+    overflow: hidden;
+  }
+
+  .answer-btn {
+    flex: 1;
+    padding: 0.7rem;
+    border: none;
+    background: var(--cream);
+    cursor: pointer;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    transition: all 0.15s;
+    border-right: 1px solid var(--border);
+  }
+
+  .answer-btn:last-child { border-right: none; }
+  .answer-btn:hover { background: var(--warm); color: var(--ink); }
+  .answer-btn.selected-yes { background: var(--green-ok); color: white; }
+  .answer-btn.selected-no { background: var(--red-no); color: white; }
+
+  /* VEREDICTO */
+  .veredicto {
+    margin-top: 1.5rem;
+    padding: 1.5rem 2rem;
+    border-radius: 4px;
+    display: none;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .veredicto.visible { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .veredicto.verde { background: rgba(74,124,89,0.12); border: 1px solid var(--green-ok); }
+  .veredicto.amarillo { background: rgba(201,147,58,0.12); border: 1px solid var(--gold); }
+  .veredicto.rojo { background: rgba(184,92,56,0.12); border: 1px solid var(--rust); }
+
+  .veredicto-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+    opacity: 0.7;
+  }
+  .veredicto-icon {
+    font-size: 1.6rem;
+    margin-bottom: 0.5rem;
+    font-family: 'Playfair Display', serif;
+  }
+  .veredicto-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    margin-bottom: 0.6rem;
+  }
+  .veredicto-desc { font-size: 0.88rem; color: var(--muted); line-height: 1.7; }
+  .veredicto-accion {
+    margin-top: 1rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+  .veredicto.verde .veredicto-accion { color: var(--green-ok); }
+  .veredicto.amarillo .veredicto-accion { color: var(--gold); }
+  .veredicto.rojo .veredicto-accion { color: var(--rust); }
+
+  .reset-btn {
+    margin-top: 1.2rem;
+    display: inline-block;
+    padding: 0.5rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: transparent;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .reset-btn:hover { border-color: var(--ink); color: var(--ink); }
+
+  /* TOOLTIP */
+  .tooltip-wrap { position: relative; display: inline-block; cursor: help; }
+  .tooltip-wrap .tip {
+    display: none;
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: var(--cream);
+    padding: 0.4rem 0.8rem;
+    border-radius: 3px;
+    font-size: 0.72rem;
+    white-space: nowrap;
+    z-index: 10;
+  }
+  .tooltip-wrap:hover .tip { display: block; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-label">Metodología de Finanzas Conscientes</div>
+  <h1>Calculadora de<br><em>Energía Vital</em></h1>
+  <p class="header-sub">Descubre cuánto vale realmente tu tiempo — y si tus gastos merecen las horas de vida que cuestan.</p>
+</div>
+
+<div class="container">
+
+  <!-- PASO 1: VALOR HORA -->
+  <div class="step" id="step1">
+    <div class="step-header">
+      <div class="step-number">01</div>
+      <div class="step-title">
+        El Valor de tu Hora Real
+        <small>No es tu sueldo bruto. Es lo que realmente te queda por cada hora entregada.</small>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="field">
+        <label>Ingresos Netos Mensuales</label>
+        <div class="input-wrap">
+          <span class="input-prefix">$</span>
+          <input type="number" id="ingresos" placeholder="3.000.000" min="0" oninput="calcularValorHora()">
+        </div>
+        <div class="field-hint">Lo que recibes "en mano" al mes, libre de impuestos y descuentos.</div>
+      </div>
+
+      <div class="fields-grid">
+        <div class="field">
+          <label>
+            <span class="tooltip-wrap">Horas de Oficina<span class="tip">Horas que pasas en el lugar de trabajo</span></span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-prefix">h</span>
+            <input type="number" id="hOficina" placeholder="160" min="0" oninput="calcularValorHora()">
+          </div>
+          <div class="field-hint">Ej: 8h/día × 20 días = 160h</div>
+        </div>
+        <div class="field">
+          <label>
+            <span class="tooltip-wrap">Horas de Transporte<span class="tip">Tiempo en desplazamiento al trabajo</span></span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-prefix">h</span>
+            <input type="number" id="hTransporte" placeholder="20" min="0" oninput="calcularValorHora()">
+          </div>
+          <div class="field-hint">Ida y vuelta, todos los días</div>
+        </div>
+        <div class="field">
+          <label>
+            <span class="tooltip-wrap">Horas "Pensando en Trabajo"<span class="tip">Estrés, reuniones mentales, correos</span></span>
+          </label>
+          <div class="input-wrap">
+            <span class="input-prefix">h</span>
+            <input type="number" id="hExtra" placeholder="10" min="0" oninput="calcularValorHora()">
+          </div>
+          <div class="field-hint">Las horas invisibles de energía mental</div>
+        </div>
+      </div>
+
+      <div style="margin-top: 1.5rem;">
+        <div class="result-box" id="resultado-hora">
+          <div>
+            <div class="result-label">Tu Valor Hora Real</div>
+            <div class="result-value" id="valorHoraDisplay">—</div>
+            <div class="result-sub" id="totalHorasDisplay">Ingresa tus datos para calcular</div>
+          </div>
+          <div class="formula-display">
+            Ingresos Netos<br>÷ Horas Totales<br>= Valor / hora
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 2: ESPEJO DE LA COMPRA -->
+  <div class="step" id="step2">
+    <div class="step-header">
+      <div class="step-number">02</div>
+      <div class="step-title">
+        El Espejo de la Compra
+        <small>¿Cuántas horas de tu vida cuesta ese objeto?</small>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="converter-row">
+        <div class="field">
+          <label>Precio del Objeto o Gasto</label>
+          <div class="input-wrap">
+            <span class="input-prefix">$</span>
+            <input type="number" id="precioObjeto" placeholder="150.000" min="0">
+          </div>
+        </div>
+        <div class="field">
+          <label>Nombre (opcional)</label>
+          <div class="input-wrap">
+            <span class="input-prefix" style="font-size:0.75rem;color:var(--muted)">✎</span>
+            <input type="number" id="nombreObjeto" placeholder="" style="padding-left:2.2rem; font-family:'DM Sans',sans-serif;" oninput="" onfocus="" onblur="">
+          </div>
+        </div>
+        <button class="convert-btn" onclick="convertir()">Convertir →</button>
+      </div>
+
+      <!-- override nombre field to text -->
+      <script>
+        document.getElementById('nombreObjeto').type = 'text';
+        document.getElementById('nombreObjeto').placeholder = 'ej. zapatos nuevos';
+      </script>
+
+      <div class="conversion-result" id="conversionResult">
+        <div class="result-label">Esto equivale a</div>
+        <div class="big-hours" id="horasEquivalentes">—</div>
+        <div class="question" id="preguntaPoder">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASO 3: SEMÁFORO -->
+  <div class="step" id="step3">
+    <div class="step-header">
+      <div class="step-number">03</div>
+      <div class="step-title">
+        El Semáforo de Decisión
+        <small>Pasa este gasto por el filtro emocional antes de sacar la tarjeta.</small>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="semaforo-questions">
+
+        <div class="semaforo-item" id="sq1">
+          <div class="semaforo-question">
+            <div class="semaforo-icon">⚗️</div>
+            <div class="semaforo-text">
+              <strong>¿Es Alquimia?</strong>
+              <span>¿Me expande, me da paz genuina o me ahorra tiempo futuro?</span>
+            </div>
+          </div>
+          <div class="semaforo-answers">
+            <button class="answer-btn" id="q1-si" onclick="responder(1,'si')">SÍ, me expande</button>
+            <button class="answer-btn" id="q1-no" onclick="responder(1,'no')">NO, no realmente</button>
+          </div>
+        </div>
+
+        <div class="semaforo-item" id="sq2">
+          <div class="semaforo-question">
+            <div class="semaforo-icon">🌫️</div>
+            <div class="semaforo-text">
+              <strong>¿Es Niebla?</strong>
+              <span>¿Lo compro por estrés, cansancio, aburrimiento o por encajar?</span>
+            </div>
+          </div>
+          <div class="semaforo-answers">
+            <button class="answer-btn" id="q2-si" onclick="responder(2,'si')">SÍ, es un impulso</button>
+            <button class="answer-btn" id="q2-no" onclick="responder(2,'no')">NO, tengo claridad</button>
+          </div>
+        </div>
+
+        <div class="semaforo-item" id="sq3">
+          <div class="semaforo-question">
+            <div class="semaforo-icon">⚖️</div>
+            <div class="semaforo-text">
+              <strong>¿Es Intercambio Justo?</strong>
+              <span>¿Prefiero este objeto o preferiría esas horas libres para dormir / estar con mi familia?</span>
+            </div>
+          </div>
+          <div class="semaforo-answers">
+            <button class="answer-btn" id="q3-si" onclick="responder(3,'si')">SÍ, vale las horas</button>
+            <button class="answer-btn" id="q3-no" onclick="responder(3,'no')">NO, prefiero el tiempo</button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="veredicto" id="veredicto">
+        <div class="veredicto-badge" id="veredicto-badge"></div>
+        <div class="veredicto-icon" id="veredicto-icon"></div>
+        <div class="veredicto-title" id="veredicto-title"></div>
+        <div class="veredicto-desc" id="veredicto-desc"></div>
+        <div class="veredicto-accion" id="veredicto-accion"></div>
+        <button class="reset-btn" onclick="resetSemaforo()">↺ Evaluar otro gasto</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let valorHoraActual = 0;
+  const respuestas = {};
+
+  // 8 veredictos para todas las combinaciones de (Alquimia, Niebla, Justo)
+  const VEREDICTOS = {
+    // key: "alquimia-niebla-justo"  (si=1, no=0)
+    '1-0-1': {
+      color: 'verde',
+      badge: 'GASTO CONSCIENTE',
+      icon: '✦',
+      title: 'Luz verde — esto es Alquimia pura.',
+      desc: 'Te expande, no viene del miedo y sientes que el intercambio es justo. Este gasto está perfectamente alineado con quien quieres ser. No hay conflicto: hazlo con conciencia y disfrútalo sin culpa.',
+      accion: '→ Procede. Este gasto merece tus horas.'
+    },
+    '1-0-0': {
+      color: 'amarillo',
+      badge: 'REVISIÓN RECOMENDADA',
+      icon: '◈',
+      title: 'Te expande… pero algo no cuadra del todo.',
+      desc: 'Crees que este gasto te hace crecer, y no es un impulso emocional, pero en el fondo sientes que preferirías conservar esas horas. Eso es una señal valiosa: quizás hay una versión más pequeña de este gasto, o un momento mejor para hacerlo.',
+      accion: '→ Pausa. Pregúntate si puedes obtener el mismo beneficio con menos inversión.'
+    },
+    '1-1-1': {
+      color: 'amarillo',
+      badge: 'ALERTA EMOCIONAL',
+      icon: '◈',
+      title: 'Parece Alquimia, pero está teñido de Niebla.',
+      desc: 'Dices que te expande y que vale las horas, pero también reconoces que hay estrés o presión social detrás. Cuidado: la Niebla es experta en disfrazarse de necesidad real. La expansión verdadera no tiene urgencia.',
+      accion: '→ Espera 72 horas. Si sigue siendo "expansión" en frío, procede.'
+    },
+    '1-1-0': {
+      color: 'rojo',
+      badge: 'TRAMPA EMOCIONAL',
+      icon: '✕',
+      title: 'Niebla con disfraz de crecimiento.',
+      desc: 'Es la combinación más engañosa: parece que te hace bien, pero viene del estrés o la presión, y encima no sientes que sea un intercambio justo. Tu intuición ya sabe la respuesta. El cansancio miente; la claridad, no.',
+      accion: '→ No lo hagas ahora. Vuelve a esta decisión descansada/o.'
+    },
+    '0-0-1': {
+      color: 'amarillo',
+      badge: 'PLACER CONSCIENTE',
+      icon: '◈',
+      title: 'No te expande, pero lo elegiste con claridad.',
+      desc: 'No toda compra necesita ser transformadora. Si no es un impulso y sientes que el intercambio es justo, puede ser un placer legítimo. La pregunta es: ¿cabe en tu vida sin que te cueste más de lo que vale emocionalmente?',
+      accion: '→ Solo procede si ya tienes cubiertas tus prioridades financieras.'
+    },
+    '0-0-0': {
+      color: 'rojo',
+      badge: 'PASA DE LARGO',
+      icon: '✕',
+      title: 'Ni te expande, ni es justo, ni viene de un lugar claro.',
+      desc: 'No hay una sola señal positiva aquí. No te hace crecer, no sientes que valga las horas, y no tienes certeza emocional de por qué lo quieres. Esto no es un gasto, es un hueco buscando llenarse con algo que no llenará.',
+      accion: '→ Cierra la tienda. Mejor invierte esas horas en ti misma.'
+    },
+    '0-1-1': {
+      color: 'rojo',
+      badge: 'COMPRA POR EVASIÓN',
+      icon: '✕',
+      title: 'La Niebla te convenció de que sí vale.',
+      desc: 'Sabes que no te expande realmente, y reconoces que hay un impulso detrás, pero aun así sientes que "vale". Eso es la Niebla en su máxima expresión: crear una sensación de urgencia o justicia donde no la hay. El alivio será breve.',
+      accion: '→ Identifica qué necesitas realmente: ¿descanso, conexión, reconocimiento?'
+    },
+    '0-1-0': {
+      color: 'rojo',
+      badge: 'SEÑAL DE PAUSA',
+      icon: '✕',
+      title: 'Todas las señales apuntan a "no".',
+      desc: 'No te expande, viene de un impulso (estrés, cansancio, presión) y no sientes que el intercambio sea justo. Tu sistema interno ya decidió. No necesitas más análisis: necesitas cerrar la pestaña y hacer algo que recargue tu energía.',
+      accion: '→ Regresa a este gasto en otro momento, con otra energía.'
+    },
+  };
+
+  function fmt(n) {
+    return new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n);
+  }
+
+  function fmtHoras(h) {
+    if (h < 0.1) return "menos de 6 minutos";
+    if (h < 1) return `${Math.round(h * 60)} minutos`;
+    if (h === 1) return "1 hora exacta";
+    if (h < 24) return `${h.toFixed(1)} horas`;
+    const dias = h / 8;
+    if (dias < 30) return `${dias.toFixed(1)} días de trabajo`;
+    return `${(dias / 20).toFixed(1)} meses de trabajo`;
+  }
+
+  function calcularValorHora() {
+    const ingresos = parseFloat(document.getElementById('ingresos').value) || 0;
+    const hOf = parseFloat(document.getElementById('hOficina').value) || 0;
+    const hTr = parseFloat(document.getElementById('hTransporte').value) || 0;
+    const hEx = parseFloat(document.getElementById('hExtra').value) || 0;
+    const total = hOf + hTr + hEx;
+
+    if (ingresos > 0 && total > 0) {
+      valorHoraActual = ingresos / total;
+      document.getElementById('valorHoraDisplay').textContent = fmt(valorHoraActual);
+      document.getElementById('totalHorasDisplay').textContent = `${total} horas totales entregadas al mes`;
+    } else {
+      document.getElementById('valorHoraDisplay').textContent = '—';
+      document.getElementById('totalHorasDisplay').textContent = 'Ingresa tus datos para calcular';
+      valorHoraActual = 0;
+    }
+  }
+
+  function convertir() {
+    const precio = parseFloat(document.getElementById('precioObjeto').value) || 0;
+    const nombre = document.getElementById('nombreObjeto').value.trim() || 'este objeto';
+
+    if (precio <= 0) { alert('Ingresa el precio del objeto.'); return; }
+    if (valorHoraActual <= 0) { alert('Primero calcula tu Valor Hora en el Paso 01.'); return; }
+
+    const horas = precio / valorHoraActual;
+    const res = document.getElementById('conversionResult');
+    document.getElementById('horasEquivalentes').textContent = fmtHoras(horas);
+    document.getElementById('preguntaPoder').textContent =
+      `¿${nombre.charAt(0).toUpperCase() + nombre.slice(1)} vale realmente ${fmtHoras(horas)} de tu vida?`;
+    res.classList.add('visible');
+  }
+
+  function responder(pregunta, respuesta) {
+    respuestas[pregunta] = respuesta;
+
+    ['si','no'].forEach(r => {
+      document.getElementById(`q${pregunta}-${r}`).classList.remove('selected-yes', 'selected-no');
+    });
+    document.getElementById(`q${pregunta}-${respuesta}`)
+      .classList.add(respuesta === 'si' ? 'selected-yes' : 'selected-no');
+
+    if (Object.keys(respuestas).length === 3) mostrarVeredicto();
+  }
+
+  function mostrarVeredicto() {
+    const a = respuestas[1] === 'si' ? 1 : 0;
+    const n = respuestas[2] === 'si' ? 1 : 0;
+    const j = respuestas[3] === 'si' ? 1 : 0;
+    const key = `${a}-${n}-${j}`;
+    const data = VEREDICTOS[key];
+
+    const v = document.getElementById('veredicto');
+    v.className = `veredicto visible ${data.color}`;
+    document.getElementById('veredicto-badge').textContent = data.badge;
+    document.getElementById('veredicto-icon').textContent = data.icon;
+    document.getElementById('veredicto-title').textContent = data.title;
+    document.getElementById('veredicto-desc').textContent = data.desc;
+    document.getElementById('veredicto-accion').textContent = data.accion;
+
+    v.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function resetSemaforo() {
+    Object.keys(respuestas).forEach(k => delete respuestas[k]);
+    [1,2,3].forEach(q => {
+      ['si','no'].forEach(r => {
+        document.getElementById(`q${q}-${r}`).classList.remove('selected-yes','selected-no');
+      });
+    });
+    const v = document.getElementById('veredicto');
+    v.className = 'veredicto';
+  }
+</script>
+
+</body>
+</html>
